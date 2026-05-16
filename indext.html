@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax Audit Technique of Purchase Transactions · BKAT5033</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0B1F3A;
+  --navy-dark: #122748;
+  --navy-mid: #1A5276;
+  --gold: #C8973A;
+  --gold-light: #E8B45A;
+  --bg: #F4F7FB;
+  --card: #FFFFFF;
+  --border: #D1D9E6;
+  --text: #1A2535;
+  --text-sec: #4A5568;
+  --danger: #C0392B;
+  --danger-bg: #FDEAEA;
+  --success: #1A7245;
+  --success-bg: #E6F4EE;
+  --warning: #B7770D;
+  --warning-bg: #FEF6E4;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.6; }
+h1,h2,h3,h4 { font-family: 'Playfair Display', Georgia, serif; }
+
+/* ── NAVBAR ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--navy);
+  padding: 0 1rem;
+  overflow-x: auto;
+  display: flex;
+  white-space: nowrap;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+nav button {
+  background: none; border: none; color: rgba(255,255,255,0.75);
+  font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+  padding: 1rem 0.75rem; cursor: pointer; border-bottom: 3px solid transparent;
+  transition: all 0.2s; white-space: nowrap; letter-spacing: 0.01em;
+}
+nav button:hover { color: #fff; }
+nav button.active { color: #fff; border-bottom-color: var(--gold); font-weight: 600; }
+
+/* ── PAGES ── */
+.page { display: none; min-height: calc(100vh - 120px); }
+.page.active { display: block; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--navy); color: rgba(255,255,255,0.5);
+  text-align: center; padding: 1.2rem;
+  font-size: 0.82rem; margin-top: 3rem;
+}
+footer span { color: var(--gold); font-weight: 600; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 60%, var(--navy-mid) 100%);
+  padding: 5rem 2rem 4rem;
+  text-align: center; color: #fff;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-tag {
+  display: inline-block; background: rgba(200,151,58,0.2); border: 1px solid rgba(200,151,58,0.4);
+  color: var(--gold-light); font-size: 0.78rem; font-weight: 600;
+  padding: 0.3rem 1rem; border-radius: 2rem; margin-bottom: 1.5rem; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.hero h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.2; margin-bottom: 1rem; position: relative; }
+.hero p { font-size: 1.05rem; color: rgba(255,255,255,0.78); max-width: 680px; margin: 0 auto 2.5rem; position: relative; }
+.stats-grid {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;
+  position: relative;
+}
+.stat-box {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 1.2rem 2rem; min-width: 130px;
+}
+.stat-box .num { font-size: 1.8rem; font-weight: 700; color: var(--gold-light); font-family: 'Playfair Display', serif; }
+.stat-box .lbl { font-size: 0.78rem; color: rgba(255,255,255,0.6); margin-top: 0.2rem; }
+
+/* ── SECTION CONTAINERS ── */
+.section { padding: 3rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+.section-title { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--navy); margin-bottom: 0.5rem; }
+.section-sub { color: var(--text-sec); font-size: 0.95rem; margin-bottom: 2rem; }
+.divider { width: 60px; height: 4px; background: var(--gold); border-radius: 2px; margin-bottom: 2rem; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1.2rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.2rem; }
+
+/* ── INSIGHT BOXES ── */
+.insight-box {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #fff; border-radius: 12px; padding: 1.5rem 1.8rem; margin: 1.5rem 0;
+}
+.insight-box h4 { color: var(--gold-light); margin-bottom: 0.5rem; }
+.danger-box { background: var(--danger-bg); border-left: 4px solid var(--danger); border-radius: 0 10px 10px 0; padding: 1.1rem 1.4rem; margin: 1rem 0; }
+.danger-box h4 { color: var(--danger); margin-bottom: 0.4rem; }
+.success-box { background: var(--success-bg); border-left: 4px solid var(--success); border-radius: 0 10px 10px 0; padding: 1.1rem 1.4rem; margin: 1rem 0; }
+.success-box h4 { color: var(--success); margin-bottom: 0.4rem; }
+.warning-box { background: var(--warning-bg); border-left: 4px solid var(--gold); border-radius: 0 10px 10px 0; padding: 1.1rem 1.4rem; margin: 1rem 0; }
+.warning-box h4 { color: var(--warning); margin-bottom: 0.4rem; }
+
+/* ── FLOW CHART ── */
+.flow-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.flow-step {
+  background: var(--navy); color: #fff; border-radius: 10px;
+  padding: 1rem 2rem; text-align: center; width: 100%; max-width: 480px;
+  position: relative;
+}
+.flow-step .step-num { font-size: 0.72rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.2rem; }
+.flow-step h4 { font-size: 1rem; }
+.flow-step p { font-size: 0.82rem; color: rgba(255,255,255,0.7); margin-top: 0.3rem; }
+.flow-arrow { color: var(--gold); font-size: 1.4rem; line-height: 1; padding: 0.3rem 0; }
+
+/* ── THREE-WAY TRIANGLE ── */
+.triangle-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; margin: 2rem 0; }
+.triangle-top { display: flex; justify-content: center; }
+.triangle-bottom { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+.doc-node {
+  background: var(--navy); color: #fff; border-radius: 12px;
+  padding: 1.2rem 1.8rem; text-align: center; min-width: 180px;
+  border: 2px solid var(--gold);
+}
+.doc-node .icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+.doc-node h4 { font-size: 0.9rem; }
+.connector-line { color: var(--gold); font-size: 0.8rem; text-align: center; font-style: italic; margin: 0.5rem 0; }
+
+/* ── TABS ── */
+.tab-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+.tab-btn {
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text-sec); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+  padding: 0.6rem 1.1rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+}
+.tab-btn:hover { border-color: var(--gold); color: var(--navy); }
+.tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── TABLES ── */
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; }
+thead th { background: var(--navy); color: #fff; padding: 0.85rem 1rem; font-size: 0.85rem; text-align: left; }
+tbody td { padding: 0.75rem 1rem; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+tbody tr:nth-child(even) { background: var(--bg); }
+tbody tr:hover { background: #eef1f7; }
+
+/* ── RISK CARDS ── */
+.risk-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-top: 4px solid var(--danger); border-radius: 14px;
+  padding: 1.2rem; 
+}
+.risk-badge {
+  display: inline-block; font-size: 0.72rem; font-weight: 700;
+  padding: 0.2rem 0.6rem; border-radius: 2rem; text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+}
+.badge-critical { background: var(--danger-bg); color: var(--danger); }
+.badge-high { background: #FEF6E4; color: #b45309; }
+.badge-medium { background: #E6F4EE; color: var(--success); }
+
+/* ── CALC BOX ── */
+.calc-block { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; }
+.calc-header { background: var(--navy); color: #fff; padding: 1rem 1.5rem; font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+.calc-row { display: flex; justify-content: space-between; padding: 0.7rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.calc-row.total { background: var(--danger-bg); font-weight: 700; color: var(--danger); border-bottom: none; }
+.calc-row .label { color: var(--text-sec); }
+.calc-row .value { font-weight: 600; }
+
+/* ── SPLIT CARDS ── */
+.split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+@media(max-width:600px){ .split-grid { grid-template-columns: 1fr; } }
+.split-left { background: var(--danger-bg); border: 1px solid #F5C6C6; border-radius: 12px; padding: 1.5rem; }
+.split-left h4 { color: var(--danger); margin-bottom: 1rem; }
+.split-right { background: var(--success-bg); border: 1px solid #B6DECA; border-radius: 12px; padding: 1.5rem; }
+.split-right h4 { color: var(--success); margin-bottom: 1rem; }
+
+/* ── SCALE VISUAL ── */
+.scale-wrap { display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+.scale-beam { display: flex; align-items: flex-end; gap: 2rem; position: relative; }
+.scale-pole { width: 4px; height: 80px; background: var(--navy); margin: 0 auto; border-radius: 2px; }
+.scale-bar { width: 200px; height: 4px; background: var(--navy); border-radius: 2px; position: relative; transform: rotate(12deg); transform-origin: center; }
+.scale-pan { text-align: center; padding: 1rem; background: var(--card); border: 2px solid var(--gold); border-radius: 10px; min-width: 140px; font-size: 0.85rem; font-weight: 600; }
+.scale-pan.heavy { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* ── TEAM CARDS ── */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+.team-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem 1.5rem; text-align: center; }
+.avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 700; margin: 0 auto 1rem;
+  font-family: 'Playfair Display', serif;
+}
+.team-card h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+.team-card .matric { font-size: 0.8rem; color: var(--text-sec); margin-bottom: 0.5rem; }
+.team-card .role { font-size: 0.78rem; background: var(--bg); padding: 0.2rem 0.7rem; border-radius: 2rem; color: var(--navy-mid); font-weight: 500; }
+
+/* ── MINDMAP ── */
+.mindmap-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1rem 0; }
+.mm-center {
+  background: var(--navy); color: #fff; border-radius: 50%; width: 130px; height: 130px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-family: 'Playfair Display', serif; font-size: 0.78rem; line-height: 1.3; padding: 1rem;
+  border: 3px solid var(--gold);
+}
+.mm-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; width: 100%; }
+.mm-node {
+  background: var(--card); border-left: 4px solid var(--gold); border-radius: 10px;
+  padding: 1rem 1.2rem;
+}
+.mm-node .icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+.mm-node h4 { font-size: 0.9rem; color: var(--navy); margin-bottom: 0.3rem; }
+.mm-node p { font-size: 0.8rem; color: var(--text-sec); }
+
+/* ── REFERENCE LIST ── */
+.ref-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.4rem; margin-bottom: 0.8rem; }
+.ref-item p { font-size: 0.88rem; line-height: 1.7; }
+
+/* PAGE 1 intro */
+.intro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; margin: 2rem 0; }
+
+/* Responsive */
+@media(max-width:768px){
+  .stats-grid { gap: 0.7rem; }
+  .stat-box { padding: 0.9rem 1.2rem; min-width: 110px; }
+  .section { padding: 2rem 1rem; }
+  .split-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <button class="active" onclick="showPage('home',this)">🏠 Home</button>
+  <button onclick="showPage('cycle',this)">📦 Purchase Cycle</button>
+  <button onclick="showPage('match',this)">📋 Key Stages</button>
+  <button onclick="showPage('overstate',this)">⚠️ Overstatement</button>
+  <button onclick="showPage('techniques',this)">🔍 Audit Techniques</button>
+  <button onclick="showPage('issues',this)">💡 Related Issues</button>
+  <button onclick="showPage('redflags',this)">🚩 Red Flags</button>
+  <button onclick="showPage('calcs',this)">🧮 Calculations</button>
+  <button onclick="showPage('conclusion',this)">📝 Conclusion</button>
+  <button onclick="showPage('references',this)">📚 References</button>
+  <button onclick="showPage('team',this)">👥 Our Team</button>
+</nav>
+
+<!-- ══════════════════════ PAGE 1: HOME ══════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-tag">BKAT5033 · Tax Accounting and Auditing for Companies</div>
+    <h1>Tax Audit Technique of<br>Purchase Transactions</h1>
+    <p>Purchase transactions form the backbone of corporate tax deductions. Understanding how auditors examine these transactions is critical to maintaining accurate financial records and full tax compliance.</p>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="num">5</div><div class="lbl">Audit Techniques</div></div>
+      <div class="stat-box"><div class="num">3</div><div class="lbl">Related Issues</div></div>
+      <div class="stat-box"><div class="num">RM10,440</div><div class="lbl">Tax Exposure (Ex. 1)</div></div>
+      <div class="stat-box"><div class="num">24%</div><div class="lbl">Corporate Tax Rate</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">The Purchase Tax Audit Ecosystem</h2>
+    <div class="divider"></div>
+    <p class="section-sub">A centralised view of all audit pillars that govern purchase transaction review.</p>
+
+    <div class="mindmap-wrap">
+      <div class="mm-center">The Purchase<br>Tax Audit<br>Ecosystem</div>
+      <div class="mm-branches">
+        <div class="mm-node"><div class="icon">📄</div><h4>Documentary Testing</h4><p>Examination of purchase orders, invoices, GRNs, payment vouchers, and bank statements to confirm legitimate, properly authorised transactions.</p></div>
+        <div class="mm-node"><div class="icon">📊</div><h4>Analytical Review</h4><p>Comparing purchase trends against sales, production volume, inventory movement, and gross profit margins to detect anomalies.</p></div>
+        <div class="mm-node"><div class="icon">🏢</div><h4>Supplier Verification</h4><p>Confirming suppliers exist, operate legitimately, and that all transactions are conducted at arm's length with no hidden related-party links.</p></div>
+        <div class="mm-node"><div class="icon">🔍</div><h4>Physical & Asset Inspection</h4><p>On-site confirmation that purchased assets — machinery, vehicles, computers — physically exist and are in active business use.</p></div>
+      </div>
+    </div>
+
+    <div class="intro-grid">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:0.7rem;">Why Purchase Transactions Matter</h3>
+        <p style="color:var(--text-sec);font-size:0.9rem;">Purchase transactions directly affect a company's deductible expenses, taxable income, and the integrity of financial records. Overstated or misclassified purchases reduce the tax base — making them a primary target for IRBM tax audits.</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:0.7rem;">Lecturer</h3>
+        <p style="color:var(--text-sec);font-size:0.9rem;">Assoc. Prof. Dr. Idawati Ibrahim<br><br><strong>Course:</strong> BKAT5033 Tax Accounting and Auditing for Companies<br><strong>Semester:</strong> A252</p>
+      </div>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 2: PURCHASE CYCLE ══════════════════════ -->
+<div id="page-cycle" class="page">
+  <div class="section">
+    <h2 class="section-title">📦 The Purchase Cycle</h2>
+    <div class="divider"></div>
+    <p class="section-sub">Each stage of the purchase cycle creates a verifiable audit trail used by tax authorities to confirm the legitimacy of business expenditures.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-step"><div class="step-num">Stage 1</div><h4>Department Need</h4><p>Internal department identifies a goods or service requirement and initiates the process.</p></div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step"><div class="step-num">Stage 2</div><h4>Purchase Requisition</h4><p>A formal internal request is raised and approved by an authorised manager before any procurement begins.</p></div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step"><div class="step-num">Stage 3</div><h4>Supplier Selection</h4><p>Procurement evaluates and selects a suitable supplier based on price, quality, delivery terms, and arm's length conditions.</p></div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step"><div class="step-num">Stage 4</div><h4>Purchase Order (PO)</h4><p>An official legal document is issued to the supplier specifying quantity, price, delivery date, and agreed specifications.</p></div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step"><div class="step-num">Stage 5</div><h4>Goods Received Note (GRN)</h4><p>Warehouse or receiving department confirms physical receipt of goods, matching delivery to the original PO.</p></div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step"><div class="step-num">Stage 6</div><h4>Invoice Verification</h4><p>Finance team performs a three-way match: Purchase Order vs GRN vs Supplier Invoice for quantity, price, and specifications.</p></div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step"><div class="step-num">Stage 7</div><h4>Ledger Recording</h4><p>The verified purchase is posted to the correct account in the general ledger — revenue or capital — before payment is processed.</p></div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step"><div class="step-num">Stage 8</div><h4>Payment Processing</h4><p>Payment is released to the verified supplier bank account upon full document matching and management authorisation.</p></div>
+    </div>
+
+    <div class="insight-box" style="margin-top:2rem;">
+      <h4>🔑 Key Insight: Internal Controls Protect the Tax Base</h4>
+      <p>Strong internal controls at each purchase cycle stage ensure that only genuine, properly priced, and correctly classified expenses are recorded — directly protecting the company's tax position from audit challenges.</p>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 3: THREE-WAY MATCH / KEY STAGES ══════════════════════ -->
+<div id="page-match" class="page">
+  <div class="section">
+    <h2 class="section-title">📋 Three-Way Match & Key Stages</h2>
+    <div class="divider"></div>
+
+    <div class="triangle-wrap">
+      <div class="triangle-top">
+        <div class="doc-node">
+          <div class="icon">📋</div>
+          <h4>Purchase Order (PO)</h4>
+          <p style="font-size:0.78rem;color:rgba(255,255,255,0.7);margin-top:0.3rem;">Authorised quantities, prices & specs</p>
+        </div>
+      </div>
+      <div style="text-align:center;color:var(--gold);font-weight:600;font-size:0.85rem;">▼ Quantity · Price · Specifications ▼</div>
+      <div class="triangle-bottom">
+        <div class="doc-node">
+          <div class="icon">📦</div>
+          <h4>Goods Received Note (GRN)</h4>
+          <p style="font-size:0.78rem;color:rgba(255,255,255,0.7);margin-top:0.3rem;">Physical goods actually received</p>
+        </div>
+        <div style="display:flex;align-items:center;color:var(--gold);font-weight:600;">↔ MATCH ↔</div>
+        <div class="doc-node">
+          <div class="icon">🧾</div>
+          <h4>Supplier Invoice</h4>
+          <p style="font-size:0.78rem;color:rgba(255,255,255,0.7);margin-top:0.3rem;">Amount billed by supplier</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="danger-box">
+      <h4>⚠️ Overstatement Warning Example</h4>
+      <p>Company ordered <strong>100 units</strong> (PO), received <strong>100 units</strong> (GRN), but was invoiced for <strong>150 units</strong> (Invoice). The 50-unit discrepancy indicates a <strong>purchase overstatement risk</strong> that an auditor will flag immediately.</p>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;color:var(--navy);">Key Stage Breakdowns</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="color:var(--navy);margin-bottom:0.5rem;">📝 Purchase Requisition & Approval</h4>
+        <p style="font-size:0.88rem;color:var(--text-sec);">Every purchase must begin with an internal requisition approved by an authorised person. Purchases without documented approval are a primary red flag for auditors — they may indicate fictitious or unauthorised expenditures.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--navy);margin-bottom:0.5rem;">🏢 Supplier Selection & Purchase Order</h4>
+        <p style="font-size:0.88rem;color:var(--text-sec);">Suppliers must be independently verified. Related-party suppliers must transact at arm's length. The PO must specify quantities, agreed prices, and delivery terms to prevent future quantity or price inflation claims.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--navy);margin-bottom:0.5rem;">✅ Goods Received, Invoice Verification & Payment</h4>
+        <p style="font-size:0.88rem;color:var(--text-sec);">GRN must be completed by an independent warehouse team. Invoice amounts must exactly match the PO and GRN before payment is released. Payment must go to the verified supplier bank account — not to third parties.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;color:var(--navy);">Red Flags in Supplier Selection</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Red Flag</th><th>Risk Level</th><th>Audit Action</th></tr></thead>
+        <tbody>
+          <tr><td>Supplier shares bank account with another vendor</td><td><span class="risk-badge badge-critical">Critical</span></td><td>Trace payment flow, verify beneficial ownership</td></tr>
+          <tr><td>No verifiable business address or registration</td><td><span class="risk-badge badge-critical">Critical</span></td><td>Reject supplier, disallow related expenses</td></tr>
+          <tr><td>Related party supplier pricing above market rate</td><td><span class="risk-badge badge-high">High</span></td><td>Benchmark pricing, apply transfer pricing rules</td></tr>
+          <tr><td>Single-source supplier without competitive bids</td><td><span class="risk-badge badge-medium">Medium</span></td><td>Request quotation documentation for comparison</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 4: OVERSTATEMENT ══════════════════════ -->
+<div id="page-overstate" class="page">
+  <div class="section">
+    <h2 class="section-title">⚠️ Overstatement of Purchases</h2>
+    <div class="divider"></div>
+    <p class="section-sub">Purchase overstatement is the intentional or negligent inflation of purchase expenses to reduce taxable income — a primary focus of IRBM corporate tax audits.</p>
+
+    <h3 style="margin-bottom:1rem;color:var(--navy);">Common Overstatement Schemes</h3>
+    <div class="grid-3">
+      <div class="card" style="border-top:3px solid var(--danger);">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">🧾</div>
+        <h4 style="color:var(--danger);margin-bottom:0.4rem;">Fictitious Invoices</h4>
+        <p style="font-size:0.85rem;color:var(--text-sec);">Invoices raised for goods or services that were never actually ordered, received, or consumed by the business.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--danger);">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">🔁</div>
+        <h4 style="color:var(--danger);margin-bottom:0.4rem;">Duplicate Payments</h4>
+        <p style="font-size:0.85rem;color:var(--text-sec);">The same invoice is paid and recorded twice — either by error or deliberately to inflate deductible expenses.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--danger);">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">📈</div>
+        <h4 style="color:var(--danger);margin-bottom:0.4rem;">Inflated Quantities</h4>
+        <p style="font-size:0.85rem;color:var(--text-sec);">Invoices show higher quantities than what was actually ordered and received, as revealed by the three-way matching process.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--warning);">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">💸</div>
+        <h4 style="color:var(--warning);margin-bottom:0.4rem;">Excessive Pricing</h4>
+        <p style="font-size:0.85rem;color:var(--text-sec);">Purchases — especially from related parties — recorded at prices significantly above prevailing market or arm's length rates.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--warning);">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">📁</div>
+        <h4 style="color:var(--warning);margin-bottom:0.4rem;">Unsupported Claims</h4>
+        <p style="font-size:0.85rem;color:var(--text-sec);">Expenses claimed without adequate documentary evidence — missing POs, GRNs, authorisation signatures, or bank confirmation.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--warning);">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">🏗️</div>
+        <h4 style="color:var(--warning);margin-bottom:0.4rem;">Capital Items as Expenses</h4>
+        <p style="font-size:0.85rem;color:var(--text-sec);">Long-term capital assets such as machinery or equipment incorrectly classified as immediate revenue expenses to maximise current-year deductions.</p>
+      </div>
+    </div>
+
+    <div class="calc-block" style="margin-top:2rem;">
+      <div class="calc-header">💰 Tax Exposure Calculation: Overstatement Example</div>
+      <div class="calc-row"><span class="label">Unsupported / Overstated Purchases (Add-back)</span><span class="value">RM 30,000</span></div>
+      <div class="calc-row"><span class="label">Additional Corporate Tax at 24%</span><span class="value">RM 7,200</span></div>
+      <div class="calc-row"><span class="label">Penalty at 45% of Tax Undercharged</span><span class="value">RM 3,240</span></div>
+      <div class="calc-row total"><span class="label">⚠️ Total Tax Exposure</span><span class="value">RM 10,440</span></div>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;color:var(--navy);">Analytical Review Indicators</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Indicator</th><th>Normal Expectation</th><th>Audit Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>Purchase trend vs Sales trend</td><td>Purchases move in proportion to sales</td><td>Purchases rise sharply while sales remain flat</td></tr>
+          <tr><td>Purchase trend vs Production volume</td><td>Raw material purchases correlate with output</td><td>Materials purchased far exceed production records</td></tr>
+          <tr><td>Gross Profit Margin analysis</td><td>Consistent margin within industry range</td><td>Sudden margin compression despite stable revenue</td></tr>
+          <tr><td>Year-end purchase spikes</td><td>Purchases spread evenly across the year</td><td>Large unusual purchases in final weeks of financial year</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 5: AUDIT TECHNIQUES ══════════════════════ -->
+<div id="page-techniques" class="page">
+  <div class="section">
+    <h2 class="section-title">🔍 Audit Techniques</h2>
+    <div class="divider"></div>
+    <p class="section-sub">Five core audit techniques are deployed by tax auditors to examine purchase transactions comprehensively.</p>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('t1',this)">📄 Documentary Testing</button>
+      <button class="tab-btn" onclick="showTab('t2',this)">📊 Analytical Review</button>
+      <button class="tab-btn" onclick="showTab('t3',this)">🏢 Supplier Verification</button>
+      <button class="tab-btn" onclick="showTab('t4',this)">🔍 Physical Inspection</button>
+      <button class="tab-btn" onclick="showTab('t5',this)">📂 Classification Review</button>
+    </div>
+
+    <div id="tab-t1" class="tab-panel active">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:1rem;">Tab 1: Documentary Testing</h3>
+        <p style="margin-bottom:1rem;color:var(--text-sec);">The auditor examines primary source documents to confirm that each purchase was properly authorised, the goods or services were actually received, amounts were correctly recorded, and payment was made to the right party.</p>
+        <h4 style="color:var(--navy-mid);margin-bottom:0.5rem;">Documents Examined:</h4>
+        <div class="grid-2" style="margin-bottom:1rem;">
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">📋 Purchase Requisitions</div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">📄 Purchase Orders (POs)</div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">📦 Goods Received Notes (GRNs)</div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">🧾 Supplier Invoices</div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">💳 Payment Vouchers</div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">🏦 Bank Statements</div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">📝 Contracts & Agreements</div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">📊 General Ledger Postings</div>
+        </div>
+        <div class="insight-box">
+          <h4>IRBM Transfer Pricing Reference</h4>
+          <p>For related-party transactions, auditors additionally refer to the IRBM Transfer Pricing Tax Audit Framework (effective 31 July 2025) to verify that intercompany pricing is at arm's length and properly documented.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-t2" class="tab-panel">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:1rem;">Tab 2: Analytical Review</h3>
+        <p style="margin-bottom:1rem;color:var(--text-sec);">Analytical review uses quantitative comparison techniques to identify abnormal patterns in purchase data that warrant further investigation.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Comparison Area</th><th>What is Analysed</th><th>Investigation Trigger</th></tr></thead>
+            <tbody>
+              <tr><td>Purchases vs Sales</td><td>Year-on-year purchase growth vs sales growth</td><td>Purchases increase 40% while sales increase only 5%</td></tr>
+              <tr><td>Purchases vs Production Volume</td><td>Raw material consumption vs output</td><td>Raw material usage inconsistent with production records</td></tr>
+              <tr><td>Purchases vs Inventory</td><td>Inventory balance movement vs purchase volume</td><td>High purchases with minimal inventory increase</td></tr>
+              <tr><td>Gross Profit Margin</td><td>GP% trend over 3–5 years</td><td>Margin compressed without corresponding revenue decline</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warning-box" style="margin-top:1rem;">
+          <h4>OECD 2024 Reference</h4>
+          <p>The OECD Tax Administration 2024 report highlights that tax authorities increasingly use electronic data matching and automated analytical checks to identify purchase-related anomalies before conducting field audits.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-t3" class="tab-panel">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:1rem;">Tab 3: Supplier Verification</h3>
+        <p style="margin-bottom:1rem;color:var(--text-sec);">Auditors independently verify that each supplier is a real, operating entity that actually supplied the goods or services claimed — particularly critical for related-party transactions.</p>
+        <h4 style="color:var(--navy-mid);margin:1rem 0 0.5rem;">Verification Steps:</h4>
+        <div class="grid-2">
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.3rem;">🏢 Business Registration</h4>
+            <p style="font-size:0.82rem;color:var(--text-sec);">Confirm supplier is registered with SSM (Companies Commission of Malaysia) and is active.</p>
+          </div>
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.3rem;">📍 Physical Address</h4>
+            <p style="font-size:0.82rem;color:var(--text-sec);">Verify the supplier operates from a verifiable physical business address — not a virtual office or residential address for a major vendor.</p>
+          </div>
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.3rem;">🏦 Bank Account Details</h4>
+            <p style="font-size:0.82rem;color:var(--text-sec);">Confirm payment was made to the supplier's registered bank account — not to a personal account or unrelated third party.</p>
+          </div>
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.3rem;">🔗 Ownership & Relationship Links</h4>
+            <p style="font-size:0.82rem;color:var(--text-sec);">Identify any ownership overlap between the supplier and the purchasing company to apply transfer pricing scrutiny.</p>
+          </div>
+        </div>
+        <div class="insight-box" style="margin-top:1.5rem;">
+          <h4>BEPS Action 13 Reference (Roggeman et al., 2025)</h4>
+          <p>Under BEPS Action 13 compliance frameworks, companies with related-party supplier transactions must maintain comprehensive transfer pricing documentation to support arm's length pricing claims during supplier verification audits.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-t4" class="tab-panel">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:1rem;">Tab 4: Physical Inspection</h3>
+        <p style="margin-bottom:1rem;color:var(--text-sec);">Physical inspection confirms that assets claimed to have been purchased actually exist on site and are being used for legitimate business purposes — preventing claims for fictitious or personal assets.</p>
+        <div class="grid-2">
+          <div>
+            <h4 style="color:var(--navy-mid);margin-bottom:0.7rem;">Assets Subject to Physical Inspection:</h4>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:0.5rem;">
+              <li style="background:var(--bg);border-radius:8px;padding:0.7rem;font-size:0.85rem;">🏭 Industrial machinery and manufacturing equipment</li>
+              <li style="background:var(--bg);border-radius:8px;padding:0.7rem;font-size:0.85rem;">🚗 Commercial vehicles and transport assets</li>
+              <li style="background:var(--bg);border-radius:8px;padding:0.7rem;font-size:0.85rem;">💻 Computer systems and IT infrastructure</li>
+              <li style="background:var(--bg);border-radius:8px;padding:0.7rem;font-size:0.85rem;">🏗️ Renovation and leasehold improvement works</li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="color:var(--navy-mid);margin-bottom:0.7rem;">Service Purchase Verification:</h4>
+            <p style="font-size:0.88rem;color:var(--text-sec);">Services (consulting, marketing, management fees) cannot be physically inspected. Auditors instead request output documentation: reports, deliverables, meeting minutes, correspondence, and evidence of service delivery.</p>
+            <div class="warning-box" style="margin-top:1rem;">
+              <p style="font-size:0.83rem;">Management fee payments to related parties are particularly scrutinised — the payer must demonstrate that real services were received and that the fee is priced at arm's length.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-t5" class="tab-panel">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:1rem;">Tab 5: Classification Review</h3>
+        <p style="margin-bottom:1rem;color:var(--text-sec);">Auditors determine whether each purchase is properly classified as revenue expenditure (fully deductible in the current year) or capital expenditure (depreciated as a fixed asset over its useful life).</p>
+        <div class="split-grid">
+          <div class="split-left">
+            <h4>❌ Wrong Classification: Revenue Expenditure</h4>
+            <p style="font-size:0.85rem;">An industrial machine costing <strong>RM50,000</strong> is incorrectly recorded under "Repairs & Maintenance Expense" — claiming the full RM50,000 as a current-year deduction, understating taxable income.</p>
+          </div>
+          <div class="split-right">
+            <h4>✅ Correct Classification: Capital Expenditure</h4>
+            <p style="font-size:0.85rem;">The RM50,000 machine should be capitalised as a Fixed Asset and depreciated over its useful life. Only the annual depreciation (e.g., 10–20%) is deductible each year.</p>
+          </div>
+        </div>
+        <div class="calc-block" style="margin-top:1.5rem;">
+          <div class="calc-header">Tax Exposure: Capital Misclassification (RM50,000 Machine)</div>
+          <div class="calc-row"><span class="label">Capital Purchase Wrongly Deducted as Repairs</span><span class="value">RM 50,000</span></div>
+          <div class="calc-row"><span class="label">Add-back to Taxable Income</span><span class="value">RM 50,000</span></div>
+          <div class="calc-row"><span class="label">Additional Tax at 24%</span><span class="value">RM 12,000</span></div>
+          <div class="calc-row"><span class="label">Penalty at 45% of Tax Undercharged</span><span class="value">RM 5,400</span></div>
+          <div class="calc-row total"><span class="label">⚠️ Total Tax Exposure</span><span class="value">RM 17,400</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 6: RELATED ISSUES ══════════════════════ -->
+<div id="page-issues" class="page">
+  <div class="section">
+    <h2 class="section-title">💡 Related Tax Issues & Controversies</h2>
+    <div class="divider"></div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <h3 style="color:var(--navy);margin-bottom:0.7rem;">6.1 — Non-Arm's Length Related Party Purchases</h3>
+      <p style="color:var(--text-sec);font-size:0.9rem;margin-bottom:1rem;">When a company purchases goods or services from a related party (subsidiary, parent, or associate company) at a price above the prevailing market rate, it inflates deductible expenses and artificially shifts profit to the related entity — a practice known as profit shifting.</p>
+      <div class="danger-box">
+        <h4>Profit Shifting Example</h4>
+        <p>Company purchases raw material from a related supplier at <strong>RM150 per unit</strong>. The prevailing arm's length market rate for the same material is <strong>RM100 per unit</strong>. The RM50 excess per unit is a disallowed expense under IRBM transfer pricing rules — subject to add-back, additional tax, and penalty.</p>
+      </div>
+      <h4 style="color:var(--navy-mid);margin:1rem 0 0.5rem;">Audit Approach:</h4>
+      <div class="grid-2">
+        <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">📁 Review supplier master file for ownership links</div>
+        <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">💲 Benchmark pricing against comparable market transactions</div>
+        <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">📋 Examine intercompany contracts and agreements</div>
+        <div style="background:var(--bg);border-radius:8px;padding:0.8rem;font-size:0.85rem;">🏦 Trace payment flows and bank account ownership</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <h3 style="color:var(--navy);margin-bottom:0.7rem;">6.2 — Capital vs Revenue Expenditure Errors</h3>
+      <p style="color:var(--text-sec);font-size:0.9rem;margin-bottom:1rem;">Misclassifying long-term capital assets as immediate revenue expenses is one of the most common — and costly — purchase audit findings. It reduces current-year taxable income by the full asset value rather than just the allowable annual depreciation.</p>
+      <div class="split-grid">
+        <div class="split-left">
+          <h4>❌ Incorrectly Expensed Items</h4>
+          <ul style="font-size:0.85rem;padding-left:1.2rem;margin-top:0.5rem;">
+            <li>Manufacturing equipment (RM50,000+) under repairs</li>
+            <li>Office renovation under maintenance costs</li>
+            <li>Company vehicles under transport expenses</li>
+            <li>Computer systems under office supplies</li>
+          </ul>
+        </div>
+        <div class="split-right">
+          <h4>✅ Correctly Capitalised Items</h4>
+          <ul style="font-size:0.85rem;padding-left:1.2rem;margin-top:0.5rem;">
+            <li>Machinery → Fixed Asset + Annual Depreciation</li>
+            <li>Renovation → Leasehold Improvement Asset</li>
+            <li>Vehicles → Motor Vehicle Asset Account</li>
+            <li>Computers → IT Equipment Asset + Allowance</li>
+          </ul>
+        </div>
+      </div>
+      <div class="insight-box" style="margin-top:1rem;">
+        <h4>Reference: Kishore & Kaavya (2026)</h4>
+        <p>Proper documentation and ERP (Enterprise Resource Planning) system usage are critical for maintaining accurate asset classification records. ERP systems with integrated asset registers reduce misclassification risk significantly.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--navy);margin-bottom:0.7rem;">6.3 — Disallowed and Private Expenses</h3>
+      <p style="color:var(--text-sec);font-size:0.9rem;margin-bottom:1rem;">Personal or private costs recorded in the company's purchase ledger as business expenses are fully disallowed under Section 39 of the Malaysian Income Tax Act. The substance of the expense — not its label — determines deductibility.</p>
+      <h4 style="color:var(--navy-mid);margin-bottom:0.7rem;">Common Examples:</h4>
+      <div class="grid-3">
+        <div class="card" style="border-top:3px solid var(--danger);">
+          <p style="font-size:0.85rem;"><strong style="color:var(--danger);">Director's Personal Vehicle</strong><br>Repairs and insurance for the director's private car recorded under "Vehicle Maintenance Expense".</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--danger);">
+          <p style="font-size:0.85rem;"><strong style="color:var(--danger);">Family Meals as Entertainment</strong><br>Personal family restaurant expenses claimed as "Client Entertainment" without supporting client identification.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--danger);">
+          <p style="font-size:0.85rem;"><strong style="color:var(--danger);">Personal Travel as Business</strong><br>Family holiday flights and hotels recorded as "Business Travel" without evidence of business purpose.</p>
+        </div>
+      </div>
+      <div class="warning-box" style="margin-top:1rem;">
+        <h4>Reference: Siregar & Harahap (2025)</h4>
+        <p>The principle of substance over form requires auditors to look beyond how an expense is labelled and instead assess what the company actually received. Personal expenses dressed as business costs fail the substance test and are fully disallowed.</p>
+      </div>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 7: RED FLAGS ══════════════════════ -->
+<div id="page-redflags" class="page">
+  <div class="section">
+    <h2 class="section-title">🚩 Red Flags & Risk Indicators</h2>
+    <div class="divider"></div>
+    <p class="section-sub">These warning indicators trigger deeper audit investigation when identified during purchase transaction review.</p>
+
+    <div class="grid-3">
+      <div class="risk-card"><span class="risk-badge badge-critical">Critical</span><h4 style="margin-bottom:0.4rem;">Duplicate Invoice Numbers</h4><p style="font-size:0.83rem;color:var(--text-sec);">The same invoice number appears more than once in the purchase ledger — indicating potential duplicate payment claims.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-critical">Critical</span><h4 style="margin-bottom:0.4rem;">Multiple Suppliers, One Bank Account</h4><p style="font-size:0.83rem;color:var(--text-sec);">Two or more different suppliers share an identical bank account number — a strong indicator of fictitious vendor fraud.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-critical">Critical</span><h4 style="margin-bottom:0.4rem;">Missing Supplier Information</h4><p style="font-size:0.83rem;color:var(--text-sec);">Suppliers with no verifiable business address, registration number, or traceable business activity cannot support deductibility claims.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-high">High</span><h4 style="margin-bottom:0.4rem;">Large Year-End Purchases</h4><p style="font-size:0.83rem;color:var(--text-sec);">Unusually large purchases concentrated in the final weeks of the financial year without clear operational justification.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-high">High</span><h4 style="margin-bottom:0.4rem;">Purchases Rise, Sales Stay Flat</h4><p style="font-size:0.83rem;color:var(--text-sec);">Recorded purchase expenses increase significantly year-on-year while revenue and production output remain unchanged.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-high">High</span><h4 style="margin-bottom:0.4rem;">Excessive Related-Party Pricing</h4><p style="font-size:0.83rem;color:var(--text-sec);">Intercompany purchase prices significantly above comparable market rates indicate non-arm's length profit shifting.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-medium">Medium</span><h4 style="margin-bottom:0.4rem;">Round-Amount Invoices</h4><p style="font-size:0.83rem;color:var(--text-sec);">Invoices for perfectly round amounts (RM10,000.00, RM50,000.00) with no decimal figures suggest estimated rather than actual charges.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-medium">Medium</span><h4 style="margin-bottom:0.4rem;">Private Expenses in Ledger</h4><p style="font-size:0.83rem;color:var(--text-sec);">Personal expenditures (vehicle repairs, family meals, personal travel) appearing in the business purchase ledger.</p></div>
+      <div class="risk-card"><span class="risk-badge badge-medium">Medium</span><h4 style="margin-bottom:0.4rem;">Capital Items as Repairs</h4><p style="font-size:0.83rem;color:var(--text-sec);">Long-life fixed assets (machinery, vehicles, IT systems) incorrectly categorised as current-year maintenance expenses.</p></div>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;color:var(--navy);">Risk Level Summary Table</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Red Flag</th><th>Risk Level</th><th>Primary Audit Consequence</th></tr></thead>
+        <tbody>
+          <tr><td>Duplicate invoice numbers</td><td><span class="risk-badge badge-critical">Critical</span></td><td>Full disallowance of duplicate + penalty</td></tr>
+          <tr><td>Multiple suppliers, one bank account</td><td><span class="risk-badge badge-critical">Critical</span></td><td>Fraud investigation, full disallowance</td></tr>
+          <tr><td>No verifiable supplier information</td><td><span class="risk-badge badge-critical">Critical</span></td><td>Full disallowance of all related expenses</td></tr>
+          <tr><td>Large year-end purchases</td><td><span class="risk-badge badge-high">High</span></td><td>Deep documentary review, possible add-back</td></tr>
+          <tr><td>Purchases rise, sales flat</td><td><span class="risk-badge badge-high">High</span></td><td>Full analytical review, purchase sampling</td></tr>
+          <tr><td>Excessive related-party pricing</td><td><span class="risk-badge badge-high">High</span></td><td>Transfer pricing add-back + surcharge</td></tr>
+          <tr><td>Round-amount invoices</td><td><span class="risk-badge badge-medium">Medium</span></td><td>Request supporting calculation or quotation</td></tr>
+          <tr><td>Private expenses in ledger</td><td><span class="risk-badge badge-medium">Medium</span></td><td>Disallowed expense add-back</td></tr>
+          <tr><td>Capital items as repairs</td><td><span class="risk-badge badge-medium">Medium</span></td><td>Reclassification + additional tax + penalty</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 8: CALCULATIONS ══════════════════════ -->
+<div id="page-calcs" class="page">
+  <div class="section">
+    <h2 class="section-title">🧮 Calculations & Tax Exposure</h2>
+    <div class="divider"></div>
+
+    <div class="calc-block">
+      <div class="calc-header">Example 1 — Purchase Overstatement (Unsupported Purchases)</div>
+      <div class="calc-row"><span class="label">Total Recorded Purchases</span><span class="value">RM 200,000</span></div>
+      <div class="calc-row"><span class="label">Less: Unsupported / Overstated Purchases (Add-back)</span><span class="value">RM 30,000</span></div>
+      <div class="calc-row"><span class="label">Adjusted Taxable Income Increase</span><span class="value">RM 30,000</span></div>
+      <div class="calc-row"><span class="label">Additional Corporate Tax at 24%</span><span class="value">RM 7,200</span></div>
+      <div class="calc-row"><span class="label">Penalty at 45% of Tax Undercharged (RM7,200 × 45%)</span><span class="value">RM 3,240</span></div>
+      <div class="calc-row total"><span class="label">⚠️ Total Tax Exposure (Example 1)</span><span class="value">RM 10,440</span></div>
+    </div>
+
+    <div class="calc-block">
+      <div class="calc-header">Example 2 — Capital Misclassification (Equipment as Repairs)</div>
+      <div class="calc-row"><span class="label">Capital Purchase Wrongly Deducted as Repairs</span><span class="value">RM 50,000</span></div>
+      <div class="calc-row"><span class="label">Add-back to Taxable Income</span><span class="value">RM 50,000</span></div>
+      <div class="calc-row"><span class="label">Additional Corporate Tax at 24% (RM50,000 × 24%)</span><span class="value">RM 12,000</span></div>
+      <div class="calc-row"><span class="label">Penalty at 45% of Tax Undercharged (RM12,000 × 45%)</span><span class="value">RM 5,400</span></div>
+      <div class="calc-row total"><span class="label">⚠️ Total Tax Exposure (Example 2)</span><span class="value">RM 17,400</span></div>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;color:var(--navy);">Combined Exposure Summary</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Scenario</th><th>Add-back Amount</th><th>Additional Tax (24%)</th><th>Penalty (45%)</th><th>Total Exposure</th></tr></thead>
+        <tbody>
+          <tr><td>Unsupported Purchases</td><td>RM 30,000</td><td>RM 7,200</td><td>RM 3,240</td><td><strong>RM 10,440</strong></td></tr>
+          <tr><td>Capital Misclassification</td><td>RM 50,000</td><td>RM 12,000</td><td>RM 5,400</td><td><strong>RM 17,400</strong></td></tr>
+          <tr style="background:var(--danger-bg);font-weight:700;color:var(--danger);"><td>Grand Total</td><td>RM 80,000</td><td>RM 19,200</td><td>RM 8,640</td><td>RM 27,840</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="danger-box" style="margin-top:1.5rem;">
+      <h4>⚠️ Combined Grand Total Tax Exposure: RM 27,840</h4>
+      <p>This combined figure demonstrates how two seemingly separate audit findings — a RM30,000 purchase overstatement and a RM50,000 misclassification — compound into a RM27,840 total tax liability including penalties. Accurate classification and full documentation at the point of transaction are the only safeguards.</p>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 9: CONCLUSION ══════════════════════ -->
+<div id="page-conclusion" class="page">
+  <div class="section">
+    <h2 class="section-title">📝 Conclusion</h2>
+    <div class="divider"></div>
+
+    <!-- Balance Scale Visual -->
+    <div class="card" style="margin-bottom:2rem;text-align:center;">
+      <h3 style="color:var(--navy);margin-bottom:1.5rem;">The Governing Principle: Substance Over Form</h3>
+      <div style="display:flex;justify-content:center;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;padding:1rem;">
+        <div style="text-align:center;">
+          <div class="scale-pan" style="transform:translateY(-20px);">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">📄</div>
+            <strong>Form</strong><br><span style="font-size:0.78rem;color:var(--text-sec);">Legal Documents<br>& Labels</span>
+          </div>
+          <div style="color:var(--text-sec);font-size:0.8rem;margin-top:0.5rem;">Lighter Weight ↑</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:4px;height:60px;background:var(--navy);border-radius:2px;"></div>
+          <div style="width:220px;height:4px;background:var(--navy);border-radius:2px;transform:rotate(8deg);"></div>
+        </div>
+        <div style="text-align:center;">
+          <div class="scale-pan heavy">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">⚖️</div>
+            <strong>Substance</strong><br><span style="font-size:0.78rem;color:rgba(255,255,255,0.7);">Economic Reality<br>& True Purpose</span>
+          </div>
+          <div style="color:var(--danger);font-size:0.8rem;margin-top:0.5rem;font-weight:600;">Heavier Weight ↓ PREVAILS</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="color:var(--navy);margin-bottom:1rem;">Key Findings</h3>
+    <div class="grid-2">
+      <div class="card" style="border-left:4px solid var(--gold);">
+        <h4 style="color:var(--navy-mid);margin-bottom:0.5rem;">1. Audit Trail Starts with the Purchase Cycle</h4>
+        <p style="font-size:0.88rem;color:var(--text-sec);">Every purchase creates a chain of documents — from requisition to payment — that forms the primary audit trail. Missing links in this chain are automatic red flags.</p>
+      </div>
+      <div class="card" style="border-left:4px solid var(--gold);">
+        <h4 style="color:var(--navy-mid);margin-bottom:0.5rem;">2. Documentation is Necessary but Insufficient</h4>
+        <p style="font-size:0.88rem;color:var(--text-sec);">Having a document does not guarantee deductibility. The document must support a real, business-purpose transaction at a fair, arm's length price.</p>
+      </div>
+      <div class="card" style="border-left:4px solid var(--gold);">
+        <h4 style="color:var(--navy-mid);margin-bottom:0.5rem;">3. Analytical Review Detects Hidden Risks</h4>
+        <p style="font-size:0.88rem;color:var(--text-sec);">Purchase overstatement and misclassification are often exposed not by document review alone but by analytical comparisons — purchases vs. sales, margins vs. industry benchmarks.</p>
+      </div>
+      <div class="card" style="border-left:4px solid var(--gold);">
+        <h4 style="color:var(--navy-mid);margin-bottom:0.5rem;">4. Substance Over Form Always Prevails</h4>
+        <p style="font-size:0.88rem;color:var(--text-sec);">Tax authorities look beyond labels and classifications to the economic substance of each transaction. What the company actually received, from whom, at what price, and for what purpose — determines deductibility.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;color:var(--navy);">The Five Audit Techniques: Summary</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Technique</th><th>Primary Focus</th><th>Key Output</th></tr></thead>
+        <tbody>
+          <tr><td>📄 Documentary Testing</td><td>Authorisation, receipt, and payment verification</td><td>Disallowance of fictitious or unsupported purchases</td></tr>
+          <tr><td>📊 Analytical Review</td><td>Pattern and trend anomalies in purchase data</td><td>Identification of abnormal purchase volumes or timing</td></tr>
+          <tr><td>🏢 Supplier Verification</td><td>Existence, legitimacy, and arm's length pricing</td><td>Transfer pricing adjustments and phantom vendor detection</td></tr>
+          <tr><td>🔍 Physical Inspection</td><td>Actual existence and business use of assets</td><td>Disallowance of fictitious or personal asset claims</td></tr>
+          <tr><td>📂 Classification Review</td><td>Revenue vs. capital expenditure determination</td><td>Reclassification, add-back, additional tax, and penalty</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-box" style="margin-top:2rem;">
+      <h4>Final Takeaway</h4>
+      <p>A purchase audit is fundamentally about answering five questions: What did the company actually receive? Who supplied it? How was it priced? How was it recorded? And did the business genuinely benefit? When all five answers are consistent, documented, and commercially rational — the purchase stands. When any answer fails the substance test — the deduction falls.</p>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 10: REFERENCES ══════════════════════ -->
+<div id="page-references" class="page">
+  <div class="section">
+    <h2 class="section-title">📚 References</h2>
+    <div class="divider"></div>
+    <p class="section-sub">APA 7th Edition</p>
+
+    <div class="ref-item">
+      <p>Inland Revenue Board of Malaysia. (2025). <em>Transfer pricing tax audit framework: Effective 31 July 2025.</em> Inland Revenue Board of Malaysia.</p>
+    </div>
+    <div class="ref-item">
+      <p>Kishore, B. T. P., & Kaavya, K. (2026). An analytical study of the purchase accounting system at the Material Management Complex. <em>International Journal of Research and Innovation in Social Science, X</em>(IV), 3869–3874.</p>
+    </div>
+    <div class="ref-item">
+      <p>OECD. (2024). <em>Tax administration 2024: Comparative information on OECD and other advanced and emerging economies.</em> OECD Publishing.</p>
+    </div>
+    <div class="ref-item">
+      <p>Roggeman, A., Aro-Sati, L., & Verleyen, I. (2025). Compliance with base erosion and profit shifting action 13: Insights from tax consultants and tax officials. <em>European Research on Management and Business Economics, 31,</em> 100267.</p>
+    </div>
+    <div class="ref-item">
+      <p>Siregar, D., & Harahap, F. S. S. (2025). Consumer protection through regulation of non-conforming products in online purchase transactions. <em>Indonesian Journal of Law and Justice, 3</em>(1), 1–12.</p>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;color:var(--navy);">Citation Map</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Source</th><th>Used In Section</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>IRBM (2025)</td><td>Audit Techniques → Documentary Testing; Related Issues → 6.1</td><td>Transfer pricing framework for related-party purchase verification</td></tr>
+          <tr><td>Kishore & Kaavya (2026)</td><td>Related Issues → 6.2</td><td>ERP and documentation best practices for purchase accounting</td></tr>
+          <tr><td>OECD (2024)</td><td>Audit Techniques → Analytical Review</td><td>Electronic data matching and automated audit techniques</td></tr>
+          <tr><td>Roggeman et al. (2025)</td><td>Audit Techniques → Supplier Verification</td><td>BEPS Action 13 compliance for transfer pricing documentation</td></tr>
+          <tr><td>Siregar & Harahap (2025)</td><td>Related Issues → 6.3; Conclusion</td><td>Substance over form principle in purchase transactions</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<!-- ══════════════════════ PAGE 11: OUR TEAM ══════════════════════ -->
+<div id="page-team" class="page">
+  <div class="section">
+    <h2 class="section-title">👥 Our Team</h2>
+    <div class="divider"></div>
+    <p class="section-sub">BKAT5033 Tax Accounting and Auditing for Companies · Semester A252 · Academic Year 2025/2026</p>
+
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="avatar">SK</div>
+        <h3>Sakarie Khalid Abdirahman</h3>
+        <div class="matric">Matric No: 8356597</div>
+        <span class="role">Team Lead & Content Researcher</span>
+      </div>
+      <div class="team-card">
+        <div class="avatar">AJ</div>
+        <h3>Abdiqani Jafar Suleiman</h3>
+        <div class="matric">Matric No: 835575</div>
+        <span class="role">Tax Analysis & Calculations</span>
+      </div>
+      <div class="team-card">
+        <div class="avatar">AA</div>
+        <h3>Abdisamad Abdullahi Jama</h3>
+        <div class="matric">Matric No: 835264</div>
+        <span class="role">Audit Techniques & Documentation</span>
+      </div>
+      <div class="team-card">
+        <div class="avatar">AK</div>
+        <h3>Ahmednour Kosar Dirie</h3>
+        <div class="matric">Matric No: 835704</div>
+        <span class="role">Related Issues & References</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:2rem;text-align:center;">
+      <h3 style="color:var(--navy);margin-bottom:1rem;">Assignment Details</h3>
+      <div class="grid-2" style="text-align:left;">
+        <div>
+          <p style="font-size:0.88rem;margin-bottom:0.4rem;"><strong>Course:</strong> BKAT5033 Tax Accounting and Auditing for Companies</p>
+          <p style="font-size:0.88rem;margin-bottom:0.4rem;"><strong>Lecturer:</strong> Assoc. Prof. Dr. Idawati Ibrahim</p>
+          <p style="font-size:0.88rem;"><strong>Semester:</strong> A252 · Academic Year 2025/2026</p>
+        </div>
+        <div>
+          <p style="font-size:0.88rem;margin-bottom:0.4rem;"><strong>Platform Features:</strong> 11-page interactive website</p>
+          <p style="font-size:0.88rem;margin-bottom:0.4rem;"><strong>Topics Covered:</strong> Purchase cycle, three-way matching, audit techniques, related tax issues, tax calculations</p>
+          <p style="font-size:0.88rem;"><strong>Total Tax Exposure Modelled:</strong> RM27,840</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>Tax Audit Technique of Purchase Transactions · Course: <span>BKAT5033</span></footer>
+</div>
+
+<script>
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showTab(id, btn) {
+  const panels = btn.closest('.section').querySelectorAll('.tab-panel');
+  const buttons = btn.closest('.tab-bar').querySelectorAll('.tab-btn');
+  panels.forEach(p => p.classList.remove('active'));
+  buttons.forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
